@@ -100,3 +100,52 @@ tap peut être limité par Apple : ne pas en dépendre.
 - Les jetons se renouvellent seuls (pas de reconnexion après une heure).
 - Aucun secret dans le dépôt ; le LISEZMOI explique la réinstallation tous les 7 jours (compte gratuit).
 - Entrée datée dans le coffre Obsidian de Théo (`THEO_OS_Obsidian\Boîte de réception.md`).
+
+---
+
+## V2 — retours de Théo dans la voiture (2026-11-30) : latence et synchro
+
+Ce que Théo constate dans CarPlay :
+1. Environ **5 s** entre l'appui sur un bouton du widget et l'affichage.
+2. Le widget **décroche** : il faut souvent rafraîchir ou rouvrir Spotify.
+
+Causes probables (hypothèses à confirmer en mesurant d'abord) :
+- Un appui déclenche tout en série : renouvellement du jeton éventuel → commande → attente fixe de 600 ms
+  (`Intents.swift`) → `currently-playing` → téléchargement de la pochette → conversion ASCII → rendu →
+  envoi à la voiture. En 4G, chaque appel réseau prend 0,3 à 1 s.
+- Juste après « suivant », `currently-playing` peut encore renvoyer l'ancien titre : le widget affiche le mauvais.
+- Budget iOS : `nextReload` redemande au plus tard toutes les 60 s. Un widget souvent vu a environ
+  40 à 70 rechargements par jour (doc Apple « Keeping a widget up to date »), donc le budget est vide au bout
+  d'environ une heure, puis iOS espace les mises à jour et le widget reste figé. Les rechargements qui suivent
+  un App Intent (appui sur un bouton) ne comptent pas dans ce budget (même doc).
+- Après une longue pause, l'appli Spotify de l'iPhone s'endort et disparaît des appareils : rien ne peut la relancer à distance.
+
+À faire, dans l'ordre, au plus simple :
+1. **Mesurer** (`Logger` avec durées) `perform()` et `getTimeline()` sur le vrai iPhone, pour savoir ce qui coûte.
+2. **Cache de pochette** : garder dans l'App Group la dernière grille ASCII avec l'URL de l'image (et la taille de widget).
+   Même URL → ni téléchargement ni conversion.
+3. **Lecture/pause sans attente** : après un PUT réussi, enregistrer `Store.lastTrack` avec `isPlaying` inversé,
+   plus une date « valable jusqu'à » (~5 s). Pendant ce temps, `TileLoader.load` affiche `lastTrack` et la pochette
+   en cache sans appeler Spotify. Supprimer l'attente de 600 ms pour lecture/pause.
+4. **Suivant** : remplacer les 600 ms fixes par une interrogation de `currently-playing` toutes les ~250 ms jusqu'à ce que
+   le titre change (max ~2,5 s), enregistrer le résultat et le réutiliser au rechargement (pas de deuxième appel).
+5. `.invalidatableContent()` sur le titre et les boutons : iOS montre tout de suite que l'appui est pris en compte.
+6. **Rechargements** : en lecture, recharger juste après la fin du titre (fin + 2 s) et plus toutes les 60 s ;
+   en pause ou rien en cours, toutes les 15 min. Pour la progression, utiliser `Text(timerInterval:)` /
+   `ProgressView(timerInterval:)`, qui avancent sans rechargement (ou garder la barre ASCII figée).
+7. **Toucher la pochette ou le titre = intent « Rafraîchir »** (gratuit pour le budget) quand ça joue.
+8. **► en intent d'abord** : `setPlaying(true)`, sinon `playOnPhone()` (transfert vers l'iPhone s'il est encore listé).
+   Seulement si les deux échouent, afficher « ► SPOTIFY » et passer par l'appli comme aujourd'hui.
+   Vérifier dans CarPlay Simulator ce que fait un toucher qui ouvre l'appli (`widgetURL`) : ne rien supposer.
+9. Délai réseau court (`URLSession` avec un timeout d'environ 8 s) pour qu'un réseau lent ne bloque pas le widget.
+
+À ne pas faire maintenant :
+- appli CarPlay : on attend le choix de Théo ;
+- son silencieux pour garder l'appli éveillée : fragile, gêne le son de Spotify, et les forums Apple contredisent la doc sur le budget.
+
+Fini quand :
+- un appui s'affiche en **moins de 2 s** sur l'iPhone (mesures avant/après à donner à Théo) ;
+- après « suivant », le bon titre s'affiche du premier coup ;
+- un journal des heures de rechargement sur 30 min d'écoute montre une mise à jour à chaque changement de titre ;
+- les tests passent sur le simulateur, le vrai iPhone et CarPlay Simulator ;
+- le LISEZMOI est à jour, le travail est poussé avec `git push`, et Théo réinstalle avec Xcode.
