@@ -134,4 +134,9 @@ WIDGET IPHONE ET CARPLAY (appli ios/SpotifyPerso, a installer depuis le Mac)
       CarPlay : Reglages -> General -> CarPlay -> ta voiture -> Widgets.
    COMPTE APPLE GRATUIT : l'appli s'arrete au bout de 7 jours. Il suffit de rebrancher
    l'iPhone et de refaire d. (rien a reconfigurer, la connexion Spotify est gardee).
-   Le widget se met a jour environ chaque minute : c'est iOS qui decide, pas du temps reel.
+   Le widget se met a jour quand iOS le decide (pas du temps reel), sauf juste apres
+   un appui sur ses boutons.
+   Bouton > : en pause, l'appli Spotify de l'iPhone se coupe au bout de ~5 secondes.
+   Le > ouvre alors Spotify et relance la musique tout seul (2-3 secondes).
+   CarPlay : le widget apparait sur la page de gauche (pile de widgets ; le mettre en
+   haut de la pile dans Reglages -> General -> CarPlay -> ta voiture -> Widgets).
