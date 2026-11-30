@@ -187,7 +187,7 @@ enum AsciiArt {
                 ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: s), end: CGPoint(x: 0, y: s * 0.3), options: [.drawsAfterEndLocation])
             }
             disc(ctx, s / 2, s * 0.22, 0xffe082) // soleil (le repère CoreGraphics a y vers le haut)
-            ctx.setFillColor(rgb(0x120320))
+            ctx.setFillColor(rgb(0x5a2a6e)) // collines (assez claires pour donner des caractères)
             ctx.move(to: CGPoint(x: 0, y: 0))
             ctx.addLine(to: CGPoint(x: 0, y: s * 0.38))
             ctx.addLine(to: CGPoint(x: s * 0.3, y: s * 0.5))
