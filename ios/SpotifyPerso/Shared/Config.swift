@@ -9,6 +9,8 @@ enum Config {
     static let callbackScheme = "spotifyperso"
     static let scopes = "user-read-currently-playing user-read-playback-state user-modify-playback-state"
     static let widgetKind = "SpotifyPersoWidget"
+    /// Adresse ouverte en touchant le widget quand Spotify est en veille.
+    static let resumeURL = URL(string: "spotifyperso://reprendre")!
 }
 
 /// Jetons de connexion Spotify.
@@ -36,6 +38,18 @@ enum Store {
                 defaults.removeObject(forKey: "tokens")
             }
         }
+    }
+
+    /// Dernier titre vu (pour afficher tout de suite « en lecture » quand on touche ►).
+    static var lastTrack: NowPlaying? {
+        get { defaults.data(forKey: "lastTrack").flatMap { try? JSONDecoder().decode(NowPlaying.self, from: $0) } }
+        set { defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: "lastTrack") }
+    }
+
+    /// Moment où ► a été touché : Spotify met quelques secondes à repartir.
+    static var resumeRequested: Date? {
+        get { defaults.object(forKey: "resumeRequested") as? Date }
+        set { defaults.set(newValue, forKey: "resumeRequested") }
     }
 
     /// Mode démo (pour les tests sans compte) : l'appli lancée avec « -demo ».

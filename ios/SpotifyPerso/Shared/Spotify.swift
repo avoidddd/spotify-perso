@@ -91,18 +91,21 @@ enum Spotify {
 
     // ---------- API ----------
 
-    private static func call(_ method: String, _ path: String, retry: Bool = true) async throws -> (Data, Int) {
+    private static func call(_ method: String, _ path: String, body: Data? = nil, retry: Bool = true) async throws -> (Data, Int) {
         let token = try await accessToken()
         var request = URLRequest(url: URL(string: "https://api.spotify.com/v1" + path)!)
         request.httpMethod = method
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        if method != "GET" { request.httpBody = Data() }
+        if method != "GET" {
+            request.httpBody = body ?? Data()
+            if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+        }
         let (data, response) = try await URLSession.shared.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 && retry, var tokens = Store.tokens {
             tokens.expires = .distantPast // jeton refusé : on le renouvelle une fois
             Store.tokens = tokens
-            return try await call(method, path, retry: false)
+            return try await call(method, path, body: body, retry: false)
         }
         if status == 404 && method != "GET" { throw SpotifyError.noDevice }
         if status >= 400 { throw SpotifyError.http(status) }
@@ -139,6 +142,19 @@ enum Spotify {
 
     static func setPlaying(_ play: Bool) async throws {
         _ = try await call("PUT", play ? "/me/player/play" : "/me/player/pause")
+    }
+
+    /// Relance la lecture sur l'appli Spotify de CET iPhone (même si elle n'est pas « active »).
+    /// false si Spotify n'est pas encore réveillé sur l'iPhone.
+    static func playOnPhone() async throws -> Bool {
+        struct Device: Decodable { var id: String?; var type: String }
+        struct Answer: Decodable { var devices: [Device] }
+        let (data, _) = try await call("GET", "/me/player/devices")
+        let devices = try JSONDecoder().decode(Answer.self, from: data).devices
+        guard let id = devices.first(where: { $0.type == "Smartphone" })?.id else { return false }
+        let body = try JSONSerialization.data(withJSONObject: ["device_ids": [id], "play": true])
+        _ = try await call("PUT", "/me/player", body: body)
+        return true
     }
 
     static func next() async throws {

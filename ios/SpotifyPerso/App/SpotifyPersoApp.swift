@@ -13,6 +13,9 @@ struct SpotifyPersoApp: App {
         WindowGroup {
             ContentView()
                 .preferredColorScheme(.dark)
+                .onOpenURL { url in
+                    if url == Config.resumeURL { Resume.openSpotifyAndPlay() }
+                }
         }
     }
 }

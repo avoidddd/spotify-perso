@@ -38,7 +38,15 @@ enum TileLoader {
             return TileEntry(kind: .disconnected, art: vinylArt(family))
         }
         do {
-            guard let track = try await Spotify.nowPlaying() else {
+            var found = try await Spotify.nowPlaying()
+            if let track = found { Store.lastTrack = track }
+            // ► vient d'être touché : Spotify est en train de repartir, on l'affiche déjà en lecture
+            if let asked = Store.resumeRequested, Date().timeIntervalSince(asked) < 30,
+               var shown = found ?? Store.lastTrack, !shown.isPlaying {
+                shown.isPlaying = true
+                found = shown
+            }
+            guard let track = found else {
                 return TileEntry(kind: .nothing, art: vinylArt(family))
             }
             var art: AsciiGrid?

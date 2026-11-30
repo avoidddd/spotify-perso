@@ -67,7 +67,7 @@ struct TileView: View {
     private var title: String {
         switch entry.kind {
         case .playing: entry.track?.title ?? ""
-        case .nothing: "RIEN EN COURS"
+        case .nothing: "EN PAUSE"
         case .disconnected: "NON CONNECTÉ"
         case .offline: "HORS LIGNE"
         }
@@ -76,7 +76,7 @@ struct TileView: View {
     private var subtitle: String {
         switch entry.kind {
         case .playing: entry.track?.artist ?? ""
-        case .nothing: "Lance un titre dans Spotify"
+        case .nothing: "Spotify en veille"
         case .disconnected: "Ouvre l'appli Spotify Perso"
         case .offline: "Nouvel essai dans 1 min"
         }
@@ -89,6 +89,7 @@ struct TileView: View {
             if family == .systemMedium { medium } else { small }
         }
         .foregroundStyle(.white)
+        .widgetURL(entry.kind == .nothing || (entry.kind == .playing && !playing) ? Config.resumeURL : nil)
     }
 
     private var small: some View {
@@ -98,6 +99,7 @@ struct TileView: View {
                 info(titleSize: 11)
                 Spacer(minLength: 0)
                 if entry.kind == .playing { controls(size: 13) }
+                if entry.kind == .nothing { openSpotify(size: 11) }
             }
         }
     }
@@ -116,6 +118,7 @@ struct TileView: View {
                     progress(t)
                 }
                 if entry.kind == .playing { controls(size: 16) }
+                if entry.kind == .nothing { openSpotify(size: 14) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -150,15 +153,28 @@ struct TileView: View {
 
     private func controls(size: Double) -> some View {
         HStack(spacing: size * 0.8) {
-            Button(intent: PlayPauseIntent(playing: playing)) {
-                Text(playing ? "▌▌" : "►")
-                    .frame(minWidth: size * 1.4)
+            if playing {
+                Button(intent: PlayPauseIntent(playing: true)) {
+                    Text("▌▌").frame(minWidth: size * 1.4)
+                }
+            } else {
+                // En pause, Spotify se coupe vite sur l'iPhone : ► passe par l'appli (voir Resume),
+                // qui relance la musique, quitte à rouvrir Spotify. Le toucher = toucher la tuile.
+                Text("►").frame(minWidth: size * 1.4)
             }
             Button(intent: NextTrackIntent()) {
                 Text("►►")
             }
         }
         .buttonStyle(.plain)
+        .font(.system(size: size, weight: .bold, design: .monospaced))
+        .foregroundStyle(accent)
+    }
+
+    /// Spotify en veille : personne ne peut le relancer à distance, alors on ouvre l'appli Spotify.
+    /// (Un widget ne peut pas ouvrir une autre appli : toucher la tuile ouvre Spotify Perso, qui ouvre Spotify.)
+    private func openSpotify(size: Double) -> some View {
+        Text("► SPOTIFY")
         .font(.system(size: size, weight: .bold, design: .monospaced))
         .foregroundStyle(accent)
     }

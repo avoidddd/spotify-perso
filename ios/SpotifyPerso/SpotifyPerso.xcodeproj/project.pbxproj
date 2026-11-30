@@ -285,6 +285,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Support/SpotifyPerso.entitlements;
+				INFOPLIST_FILE = "Support/App-Info.plist";
 				DEVELOPMENT_TEAM = CHB3B8SAKS;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -307,6 +308,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Support/SpotifyPerso.entitlements;
+				INFOPLIST_FILE = "Support/App-Info.plist";
 				DEVELOPMENT_TEAM = CHB3B8SAKS;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
