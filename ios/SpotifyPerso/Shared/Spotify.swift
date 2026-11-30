@@ -117,7 +117,16 @@ enum Spotify {
             request.httpBody = try json.map { try JSONSerialization.data(withJSONObject: $0) } ?? Data()
             if json != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         }
-        let (data, response) = try await session.data(for: request)
+        let data: Data, response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch let error as URLError where retry && [.networkConnectionLost, .notConnectedToInternet, .timedOut,
+                                                           .cannotConnectToHost, .secureConnectionFailed, .cancelled].contains(error.code) {
+            // Entre deux appuis, iOS endort le widget et coupe sa connexion : le premier appel échoue aussitôt
+            // (mesuré : 10-20 ms, un appui sur deux). On réessaie une fois, avec une connexion neuve.
+            Journal.note("réseau : \(error.code.rawValue) sur \(method) \(path.prefix(30)), nouvel essai")
+            return try await call(method, path, json: json, retry: false)
+        }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 && retry, var tokens = Store.tokens {
             tokens.expires = .distantPast // jeton refusé : on le renouvelle une fois

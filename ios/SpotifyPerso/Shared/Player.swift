@@ -89,6 +89,20 @@ enum Player {
 
     // ---------- Commandes ----------
 
+    /// ► / ▌▌ : bascule d'après l'état réel de Spotify (la tuile peut afficher un état périmé :
+    /// envoyer « pause » à une musique déjà en pause ne ferait rien et obligerait à appuyer deux fois).
+    static func togglePlay(shown: Bool) async {
+        var playing = shown
+        if let snapshot = Store.player, snapshot.trusted {
+            playing = snapshot.track?.isPlaying ?? false
+        } else if let actual = try? await Spotify.player() {
+            playing = actual.isPlaying
+        } else if Store.player?.track == nil {
+            playing = false
+        }
+        await setPlaying(!playing)
+    }
+
     static func setPlaying(_ play: Bool) async {
         let before = Store.player?.track
         assume { $0.isPlaying = play }
@@ -96,6 +110,7 @@ enum Player {
             try await Spotify.setPlaying(play)
             if before == nil { await waitForTrack(after: nil) { _ in true } } // rien n'était affiché
         } catch SpotifyError.noDevice where play {
+            Journal.note("lecture : aucun appareil, essai sur l'iPhone")
             // Spotify s'est mis en veille : on essaie de relancer l'iPhone directement
             if (try? await Spotify.playOnPhone()) == true {
                 await waitForTrack(after: nil) { _ in true }
@@ -111,9 +126,11 @@ enum Player {
         let before = Store.player?.track
         do {
             try await forward ? Spotify.next() : Spotify.previous()
+            Journal.note(forward ? "suivant envoyé" : "précédent envoyé")
             // « précédent » au milieu d'un titre le reprend au début (même titre)
             await waitForTrack(after: before) { !forward && $0.progressMs < 3000 }
         } catch {
+            Journal.note("\(forward ? "suivant" : "précédent") refusé : \(error.localizedDescription)")
             distrust()
         }
     }

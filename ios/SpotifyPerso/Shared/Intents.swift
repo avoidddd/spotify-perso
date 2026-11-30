@@ -3,8 +3,13 @@ import WidgetKit
 
 /// Exécute une commande en notant sa durée, puis met à jour toutes les tuiles.
 /// (Les rechargements qui suivent un appui sur un bouton ne comptent pas dans le budget d'iOS.)
-private func run(_ label: String, _ action: () async -> Void) async {
-    await Journal.time("appui \(label)") { await action() }
+/// La commande tourne dans une tâche indépendante : iOS annule parfois la tâche du bouton au réveil
+/// du widget (mesuré : « annulé » en 6-12 ms, un appui sur deux), ce qui abandonnait l'appel à Spotify.
+private func run(_ label: String, _ action: @escaping @Sendable () async -> Void) async {
+    let start = Date()
+    if Task.isCancelled { Journal.note("appui \(label) : tâche du bouton déjà annulée par iOS, on continue") }
+    await Task.detached { await action() }.value
+    Journal.note("appui \(label) \(Int(Date().timeIntervalSince(start) * 1000)) ms")
     Player.reloadWidgets()
 }
 
@@ -19,7 +24,8 @@ struct PlayPauseIntent: AppIntent {
     init(playing: Bool) { self.playing = playing }
 
     func perform() async throws -> some IntentResult {
-        await run(playing ? "pause" : "lecture") { await Player.setPlaying(!playing) }
+        let shown = playing
+        await run(shown ? "pause" : "lecture") { await Player.togglePlay(shown: shown) }
         return .result()
     }
 }
@@ -142,7 +148,8 @@ struct PlayLibraryIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         let items = Store.demo ? LibraryEntry.demoItems : Store.library
         guard items.indices.contains(index) else { return .result() }
-        await run("bibliothèque") { await Library.play(items[index]) }
+        let item = items[index]
+        await run("bibliothèque") { await Library.play(item) }
         return .result()
     }
 }
