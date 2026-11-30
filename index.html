@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- iPhone : « Sur l'écran d'accueil » ouvre une vraie appli plein écran -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Spotify Perso">
+  <title>Spotify Perso</title>
+  <link id="favicon" rel="icon" href="icon-192.png">
+  <!-- Installable comme une appli (fenêtre à part, icône dans la barre des tâches / le Dock) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- Fond : la pochette en grands caractères ASCII, très sombre -->
+  <div id="bg" aria-hidden="true"><canvas id="bg-ascii"></canvas></div>
+  <div id="glow-b" class="glow" aria-hidden="true"></div>
+  <div id="glow-m" class="glow" aria-hidden="true"></div>
+  <div id="glow-h" class="glow" aria-hidden="true"></div>
+  <canvas id="viz" aria-hidden="true"></canvas>
+  <canvas id="sparks" aria-hidden="true"></canvas>
+  <canvas id="season" aria-hidden="true"></canvas>
+
+  <section id="setup" class="card frame" hidden>
+    <canvas id="banner" aria-hidden="true"></canvas>
+    <h1 class="prompt-line">spotify perso<span class="cursor" aria-hidden="true">_</span></h1>
+    <form id="client-form">
+      <p><span class="step">1</span> Crée ton appli sur <b>developer.spotify.com/dashboard</b> (étapes dans <b>LISEZMOI.txt</b>) avec cette Redirect URI :</p>
+      <code id="redirect"></code>
+      <label for="client-id"><span class="step">2</span> Colle ton Client ID :</label>
+      <span class="prompt"><span aria-hidden="true">&gt;</span><input id="client-id" autocomplete="off" spellcheck="false" placeholder="32 caractères"></span>
+      <button class="primary">Enregistrer</button>
+    </form>
+    <div id="login-box" hidden>
+      <button id="login" class="primary">Se connecter avec Spotify</button>
+      <button id="change-client" class="link">Changer de Client ID</button>
+    </div>
+  </section>
+
+  <main id="app" hidden>
+    <aside class="frame">
+      <span class="prompt search-box"><span aria-hidden="true">&gt;</span><input id="search" type="search" placeholder="rechercher un titre, un artiste" aria-label="Rechercher" autocomplete="off"></span>
+      <h2 id="list-title" class="frame-title">Ma bibliothèque</h2>
+      <nav id="library" aria-label="Playlists"></nav>
+      <nav id="results" aria-label="Résultats de recherche" hidden></nav>
+      <section id="playlist-view" hidden>
+        <button id="back" class="link back">&lt;- Ma bibliothèque</button>
+        <div class="pl-head">
+          <img id="pl-cover" alt="">
+          <div>
+            <h2 id="pl-name"></h2>
+            <p id="pl-count"></p>
+          </div>
+        </div>
+        <button id="play-all" class="primary">► Tout lire</button>
+        <nav id="tracks" aria-label="Titres de la playlist"></nav>
+      </section>
+      <button id="logout" class="link">Se déconnecter</button>
+    </aside>
+
+    <section id="now">
+      <div class="topbar">
+        <div id="moods" role="group" aria-label="Ambiance">
+          <button data-mood="pochette">pochette</button>
+          <button data-mood="chill">chill</button>
+          <button data-mood="focus">focus</button>
+          <button data-mood="nuit">nuit</button>
+          <button data-mood="musique">musique</button>
+        </div>
+        <button id="vinyl-toggle" class="pill" aria-pressed="false" title="Mode vinyle">vinyle</button>
+        <select id="season-pick" class="pill" aria-label="Thème de saison"></select>
+        <button id="fullscreen" class="pill" aria-label="Plein écran (F)" title="Plein écran (F)">plein écran</button>
+      </div>
+      <div id="cover-wrap">
+        <canvas id="cover" role="img" aria-label="Pochette en ASCII"></canvas>
+        <div class="shine" aria-hidden="true"></div>
+        <!-- Bras de platine du mode Vinyle : pivot en haut à droite, tête de lecture en bas -->
+        <svg id="tonearm" viewBox="0 0 100 160" aria-hidden="true">
+          <circle cx="80" cy="18" r="13" class="ta-base"/>
+          <circle cx="80" cy="18" r="4" class="ta-dot"/>
+          <path d="M80 18 V108 L56 138" class="ta-arm"/>
+          <rect x="47" y="132" width="17" height="11" rx="2" transform="rotate(38 55 138)" class="ta-head"/>
+        </svg>
+      </div>
+      <div class="title-row">
+        <h1 id="title">Choisis une playlist</h1>
+        <button id="like" aria-label="Titres likés" aria-pressed="false" hidden><span aria-hidden="true">♥</span></button>
+      </div>
+      <p id="artist"></p>
+      <div class="bar">
+        <span id="pos">0:00</span>
+        <span class="ascii-range"><span id="seek-bar" class="ascii-bar" aria-hidden="true"></span><input id="seek" type="range" min="0" max="1" value="0" aria-label="Position dans le morceau"></span>
+        <span id="dur">0:00</span>
+      </div>
+      <div class="controls">
+        <button id="shuffle" class="small" aria-label="Aléatoire" aria-pressed="false">aléa</button>
+        <button id="prev" aria-label="Précédent"><span aria-hidden="true">|◄◄</span></button>
+        <button id="play" class="paused" aria-label="Lecture">
+          <span class="i-play" aria-hidden="true">►</span>
+          <span class="i-pause" aria-hidden="true">▌▌</span>
+        </button>
+        <button id="next" aria-label="Suivant"><span aria-hidden="true">►►|</span></button>
+        <button id="repeat" class="small" aria-label="Répéter" aria-pressed="false" data-mode="off">boucle</button>
+      </div>
+      <div class="volume">
+        <span aria-hidden="true">vol</span>
+        <span class="ascii-range"><span id="vol-bar" class="ascii-bar" aria-hidden="true"></span><input id="volume" type="range" min="0" max="100" value="50" aria-label="Volume"></span>
+        <span id="vol-pct" aria-hidden="true">50%</span>
+      </div>
+      <p class="keys">espace pause · ← → titre · ↑ ↓ volume · m muet · f plein écran</p>
+    </section>
+  </main>
+
+  <p id="status" role="status"></p>
+  <script src="intro.js"></script>
+</body>
+</html>

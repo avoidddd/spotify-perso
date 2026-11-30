@@ -1,0 +1,104 @@
+SPOTIFY PERSO - ton lecteur Spotify a toi
+==========================================
+
+Ce qu'il faut :
+- Spotify PREMIUM (obligatoire : regle de Spotify pour lire la musique hors de leur appli)
+- Chrome ou Brave
+- Python (deja installe sur ton PC)
+
+
+1) CREER TON APPLI SPOTIFY (une seule fois, 2 minutes)
+   a. Va sur https://developer.spotify.com/dashboard et connecte-toi avec ton compte Spotify.
+   b. Clique "Create app" et remplis :
+        App name     : Spotify Perso
+        Description  : lecteur perso
+        Redirect URI : http://127.0.0.1:8899/      (colle-la puis clique "Add")
+        Coche "Web API" et "Web Playback SDK".
+   c. Accepte les conditions, clique "Save".
+   d. Dans ton appli, ouvre "Settings" et copie le "Client ID".
+
+
+2) LANCER
+   a. Double-clique sur Lancer.bat : une fenetre noire s'ouvre, puis la page dans ton navigateur.
+   b. Colle ton Client ID, clique "Enregistrer", puis "Se connecter avec Spotify".
+   c. Choisis une playlist a gauche.
+
+   Pour arreter : ferme la fenetre noire.
+   La prochaine fois : juste Lancer.bat, tu restes connecte.
+
+
+EN FAIRE UNE APPLI (fenetre a part, icone vinyle dans la barre des taches)
+   a. Lance Lancer.bat et ouvre la page dans Brave ou Chrome.
+   b. Menu (les 3 traits ou 3 points en haut a droite) -> "Installer Spotify Perso".
+      Si tu ne le vois pas : Plus d'outils -> "Creer un raccourci..." -> coche
+      "Ouvrir dans une fenetre".
+   c. Ensuite, lance-la depuis le menu Demarrer / la barre des taches.
+      Il faut que Lancer.bat tourne (la fenetre noire) pour que l'appli marche.
+
+
+SUR MAC
+   a. Copie tout le dossier Spotify-Perso sur le Mac.
+   b. Installe Python 3 : https://www.python.org/downloads/
+   c. Premiere fois seulement : ouvre le Terminal, tape  chmod +x  (avec un espace),
+      glisse Lancer.command dans le Terminal, puis Entree.
+   d. Double-clique sur Lancer.command, puis ouvre la page dans Chrome ou Brave
+      (pas Safari) et installe l'appli comme ci-dessus : elle arrive dans le Dock.
+   Le mode Musique ne marche que sur Windows (sur Mac, le fond reste calme).
+
+
+SI RIEN NE JOUE DANS BRAVE
+   Brave bloque la protection des musiques (Widevine) par defaut.
+   Va dans brave://settings/extensions , active "Widevine", puis relance Brave.
+   Dans Chrome, ca marche directement.
+
+
+PERSONNALISER
+   Les couleurs et le fond sont dans style.css (le haut du fichier).
+   Le fond et la pochette sont dessines en caracteres (style ASCII), et la couleur
+   des boutons suit la pochette.
+
+
+FONCTIONS
+   - Clic sur une playlist : tous ses titres (Spotify ne montre que TES playlists ;
+     celles des autres se lisent avec "Tout lire").
+   - "Recemment ecoutes" et "Titres likes" dans la bibliotheque.
+   - Coeur a cote du titre : ajoute / retire des titres likes.
+   - Aleatoire et repetition a cote des boutons (repetition : liste, puis ce titre = petit "1").
+   - Radio : un titre lance depuis la RECHERCHE est suivi d'une trentaine de titres
+     similaires (meme genre + memes artistes). Spotify a ferme ses "recommandations"
+     aux nouvelles applis, donc le lecteur les cherche lui-meme.
+   - [vinyle] en haut : la pochette devient l'etiquette d'un disque qui tourne pendant
+     la lecture, et un bras de platine se pose dessus (il se releve a la pause).
+   - Raccourcis clavier : Espace pause, fleches gauche/droite titre, haut/bas volume,
+     M muet, F plein ecran.
+   - L'onglet du navigateur affiche le titre en cours et sa pochette.
+   - Pochette 3D : elle s'incline quand tu passes la souris dessus.
+   - Ecran de veille : apres 1 minute sans toucher la souris, il ne reste que la pochette
+     et le fond. Bouge la souris pour revenir.
+   - Themes de saison (menu en haut a droite) : "Auto" choisit selon la date
+     (Nouvel an, Noel, Hiver, Saint-Valentin, Printemps, Fete de la musique, Ete,
+     Automne, Halloween). Les themes sont dans saisons.js.
+   Apres une mise a jour qui ajoute des fonctions, la page peut demander de se
+   reconnecter une fois : c'est normal (nouvelles autorisations Spotify).
+
+
+MODE MUSIQUE (le fond bouge avec la musique)
+   Le petit serveur (fenetre noire) ecoute UNIQUEMENT le son du navigateur,
+   grace a une fonction de Windows 11. Le micro, Discord ou les jeux ne comptent pas.
+   Et le fond ne bouge que pendant que ta musique joue (pas YouTube quand elle est en pause).
+   Rien a autoriser dans le navigateur, rien n'est envoye ailleurs.
+   Basses = le fond et la pochette grossissent, mediums = le fond tangue,
+   aigus = la pochette brille. Chaque gamme allume un halo d'une couleur de la pochette,
+   et des barres de frequences en bas de l'ecran prennent ces couleurs.
+   A chaque coup de basse, une gerbe de particules part de la pochette.
+   Limite : si YouTube joue EN MEME TEMPS que ta musique dans le meme navigateur,
+   les deux se melangent.
+   Tester l'analyse du son : py test_son.py
+
+
+BON A SAVOIR
+   - Le Client ID n'est pas un secret. Ta connexion reste dans ton navigateur,
+     rien n'est envoye ailleurs que chez Spotify.
+   - Regles Spotify 2026 : 5 comptes max sur ton appli, pas de paroles ni d'analyse
+     audio via l'API. Spotify change souvent ces regles.
+   - Tester le code : node lib.test.js
