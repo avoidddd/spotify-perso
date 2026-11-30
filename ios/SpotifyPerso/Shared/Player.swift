@@ -147,7 +147,8 @@ enum Player {
         let before = Store.player?.track
         do {
             try await Spotify.play(uris: uris, context: context)
-            await waitForTrack(after: before) { _ in false }
+            // la liste peut commencer par le titre déjà en cours : il repart alors du début
+            await waitForTrack(after: before) { $0.progressMs < 3000 }
         } catch SpotifyError.noDevice {
             trust(nil, needsApp: true)
         } catch {
