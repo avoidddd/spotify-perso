@@ -158,7 +158,7 @@ Ce que Théo veut : que CarPlay ressemble à l'appli du PC, avec les mêmes fonc
 
 Règles vérifiées (sources : WWDC25 216, WWDC26 212, doc ActivityKit) :
 - Une **appli** CarPlay n'a droit qu'aux écrans d'Apple (templates), y compris sous iOS 27. Il faut aussi une autorisation
-  accordée par Apple et le compte payant. **Pas pour l'instant** : Théo doit d'abord dire oui aux 99 $/an.
+  accordée par Apple et le compte payant. **Théo a choisi de rester gratuit** : pas d'appli CarPlay, pas de compte payant.
 - Les seuls endroits où **notre design** peut s'afficher dans CarPlay, sans autorisation : les **widgets** (petite taille,
   boutons possibles) et les **Live Activities** (non interactives dans CarPlay, mises à jour en direct par l'appli).
 
