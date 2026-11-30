@@ -149,3 +149,71 @@ Fini quand :
 - un journal des heures de rechargement sur 30 min d'écoute montre une mise à jour à chaque changement de titre ;
 - les tests passent sur le simulateur, le vrai iPhone et CarPlay Simulator ;
 - le LISEZMOI est à jour, le travail est poussé avec `git push`, et Théo réinstalle avec Xcode.
+
+---
+
+## V3 — « l'interface du PC dans la voiture » (2026-11-30, demande de Théo : le maximum, quitte à tout reprendre)
+
+Ce que Théo veut : que CarPlay ressemble à l'appli du PC, avec les mêmes fonctions, sans latence, toujours synchronisé.
+
+Règles vérifiées (sources : WWDC25 216, WWDC26 212, doc ActivityKit) :
+- Une **appli** CarPlay n'a droit qu'aux écrans d'Apple (templates), y compris sous iOS 27. Il faut aussi une autorisation
+  accordée par Apple et le compte payant. **Pas pour l'instant** : Théo doit d'abord dire oui aux 99 $/an.
+- Les seuls endroits où **notre design** peut s'afficher dans CarPlay, sans autorisation : les **widgets** (petite taille,
+  boutons possibles) et les **Live Activities** (non interactives dans CarPlay, mises à jour en direct par l'appli).
+
+Idée : l'écran Widgets de CarPlay devient l'interface du PC, découpée en tuiles posées côte à côte
+(à gauche la bibliothèque, au milieu la pochette, à droite les commandes), plus une Live Activity en direct.
+
+### Étape 0 — Fondations (= section V2 ci-dessus, en entier)
+Le widget ne fait plus d'appels lents : il lit un **état préparé** dans l'App Group (titre, pochette ASCII en cache,
+lecture, aléatoire, boucle, like). Les boutons mettent cet état à jour tout de suite (optimiste), puis appellent Spotify.
+- Remplacer `currently-playing` par `GET /me/player` : il donne aussi `shuffle_state`, `repeat_state` et l'appareil.
+- Like : `GET /me/library/contains?uris=` seulement quand le titre change, en cache par titre.
+- Nouveaux scopes, donc une reconnexion dans l'appli :
+  `user-library-read user-library-modify user-read-recently-played playlist-read-private playlist-read-collaborative`.
+
+### Étape 1 — Trois widgets au style du PC (`.systemSmall`, celle de CarPlay), plus le lecteur actuel
+1. **« Pochette »** : grande pochette ASCII aux couleurs de la pochette, titre en gros, `// artiste` dessous.
+2. **« Commandes »** :
+   - barre ASCII `[=====>-----]` avec le temps qui avance sans rechargement (`Text(timerInterval:)`) ;
+   - `[aléa] |◄◄ [►/▌▌] ►►| [boucle]` (boucle : off → liste → titre « 1 ») ;
+   - `♥` et `radio`.
+3. **« Bibliothèque »** : Titres likés, Récemment écoutés, puis les playlists, 4 par page, avec une mini-pochette ASCII
+   et des flèches ▲▼ (un intent change la page enregistrée). Toucher = lancer, comme `loadLibrary()` dans `app.js` :
+   - likés : `/me/tracks?limit=50` puis `play {uris}` ;
+   - récents : `/me/player/recently-played?limit=50` puis `play {uris}` ;
+   - playlist : `play {context_uri}`.
+   Mettre la liste des playlists en cache (rechargée par l'appli ou au plus une fois par heure).
+4. Garder le widget actuel comme **« Lecteur »** (`.systemMedium`, écran d'accueil de l'iPhone).
+
+API à ajouter :
+- `POST /me/player/previous` ;
+- `PUT /me/player/shuffle?state=` et `PUT /me/player/repeat?state=` ;
+- `PUT`/`DELETE /me/library?uris=`.
+
+**Radio** : porter `playRadio()` (`app.js`) et `mixRadio()` (`lib.js`, avec ses tests) en Swift. Lancée sur le titre en cours.
+
+### Étape 2 — Même style que le PC
+Réglages dans l'appli (enregistrés dans l'App Group, appliqués à toutes les tuiles) :
+- **style** : pochette ou **vinyle** (`AsciiArt.vinyl()` + pochette en étiquette ronde, comme `vinylImage` dans `ascii.js`) ;
+- **ambiance** : pochette / chill / focus / nuit (couleurs de `style.css`) ;
+- **thème de saison** : Auto par date, glyphes de `saisons.js` semés en fond, sans animation.
+
+### Étape 3 — « Mode voiture » en direct (expérimental : tester d'abord, abandonner si c'est bloqué)
+But : plus de décrochage. Une **Live Activity** au style ASCII s'affiche dans CarPlay et sur l'écran verrouillé,
+mise à jour à chaque changement de titre par l'appli restée éveillée.
+- Test 1 : le compte gratuit (Personal Team) accepte-t-il les Live Activities (`NSSupportsLiveActivities`) ?
+- Test 2 : la localisation en arrière-plan (`UIBackgroundModes` location, autorisation « Toujours ») garde-t-elle l'appli
+  éveillée pendant un trajet ? Pendant ce temps, l'appli interroge `GET /me/player` toutes les ~3 s, met à jour la
+  Live Activity et l'état partagé, et recharge les widgets quand le titre change.
+- Démarrage : bouton « mode voiture » dans l'appli, ou bouton de widget avec un `LiveActivityIntent`.
+  Arrêt : quand CarPlay se déconnecte (sortie audio qui n'est plus la voiture) ou après 10 min de pause.
+- Dire honnêtement à Théo ce que ça coûte en batterie (localisation) et que la barre bleue s'affiche.
+- Si un test échoue : le dire, garder les étapes 0 à 2, et s'arrêter là.
+
+### Pour chaque étape
+Tester sur le simulateur et dans CarPlay Simulator, avec des captures pour Théo. Pousser avec `git push`.
+À la fin : réinstaller sur l'iPhone, puis dire à Théo comment placer les tuiles dans CarPlay
+(Réglages → Général → CarPlay → la voiture → Widgets). Mettre le LISEZMOI à jour.
+Objectif : un appui s'affiche en **moins de 2 s**, mesuré avant et après.
