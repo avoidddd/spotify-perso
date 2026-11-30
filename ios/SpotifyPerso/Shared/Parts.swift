@@ -7,6 +7,7 @@ enum Tone {
     static let plume = Color(red: 1, green: 0.23, blue: 0.18)
 
     static func accent(_ entry: TileEntry) -> Color {
+        if let mood = Look.current.moodAccent { return mood }
         guard entry.kind == .playing, let hue = entry.art?.hues?.first else { return plume }
         return Color(hue: hue / 360, saturation: 0.7, brightness: 1)
     }

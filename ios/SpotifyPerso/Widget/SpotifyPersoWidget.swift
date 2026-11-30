@@ -46,7 +46,7 @@ private struct WidgetRoot: View {
     var body: some View {
         TileView(entry: entry, family: family)
             .padding(family == .systemMedium ? 14 : 11)
-            .containerBackground(.black, for: .widget)
+            .seasonBackdrop().containerBackground(.black, for: .widget)
     }
 }
 
@@ -83,7 +83,7 @@ struct CoverWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SPPochette",
                             provider: SmallTileProvider(cols: TileLoader.coverSize.cols, rows: TileLoader.coverSize.rows, label: "pochette")) { entry in
-            CoverTileView(entry: entry).padding(11).containerBackground(.black, for: .widget)
+            CoverTileView(entry: entry).padding(11).seasonBackdrop().containerBackground(.black, for: .widget)
         }
         .configurationDisplayName("Pochette")
         .description("Grande pochette ASCII, titre et artiste.")
@@ -97,7 +97,7 @@ struct ControlsWidget: Widget {
         StaticConfiguration(kind: "SPCommandes",
                             provider: SmallTileProvider(cols: TileLoader.controlsSize.cols, rows: TileLoader.controlsSize.rows,
                                                         barSteps: 5, label: "commandes")) { entry in
-            ControlsTileView(entry: entry).padding(11).containerBackground(.black, for: .widget)
+            ControlsTileView(entry: entry).padding(11).seasonBackdrop().containerBackground(.black, for: .widget)
         }
         .configurationDisplayName("Commandes")
         .description("Lecture, suivant, précédent, aléatoire, boucle, ♥ et radio.")
@@ -133,7 +133,7 @@ struct LibraryProvider: TimelineProvider {
 struct LibraryWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SPBibliotheque", provider: LibraryProvider()) { entry in
-            LibraryTileView(entry: entry).padding(11).containerBackground(.black, for: .widget)
+            LibraryTileView(entry: entry).padding(11).seasonBackdrop().containerBackground(.black, for: .widget)
         }
         .configurationDisplayName("Bibliothèque")
         .description("Titres likés, récemment écoutés et playlists : touche pour lancer.")

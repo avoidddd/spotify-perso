@@ -99,14 +99,14 @@ struct LibraryTileView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
-                Text("BIBLIOTHÈQUE").font(mono(9, .heavy)).foregroundStyle(Tone.plume)
+                Text("BIBLIOTHÈQUE").font(mono(9, .heavy)).foregroundStyle(Look.current.moodAccent ?? Tone.plume)
                 Spacer(minLength: 0)
                 Text("\(entry.page + 1)/\(entry.pages)").font(mono(9)).foregroundStyle(.white.opacity(0.5))
                 Button(intent: LibraryPageIntent(delta: -1)) { Text("▲") }
                 Button(intent: LibraryPageIntent(delta: 1)) { Text("▼") }
             }
             .font(mono(13, .bold))
-            .foregroundStyle(Tone.plume)
+            .foregroundStyle(Look.current.moodAccent ?? Tone.plume)
             if !entry.connected {
                 Text("Ouvre l'appli Spotify Perso").font(mono(10)).foregroundStyle(.white.opacity(0.6))
             }
@@ -118,7 +118,7 @@ struct LibraryTileView: View {
                                 AsciiArtView(grid: art)
                             } else {
                                 Text(row.item.kind == .liked ? "♥" : row.item.kind == .recent ? "↺" : "♪")
-                                    .font(mono(14, .bold)).foregroundStyle(Tone.plume)
+                                    .font(mono(14, .bold)).foregroundStyle(Look.current.moodAccent ?? Tone.plume)
                             }
                         }
                         .frame(width: 26, height: 20)

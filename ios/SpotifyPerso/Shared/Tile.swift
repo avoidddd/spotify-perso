@@ -44,7 +44,10 @@ enum TileLoader {
         let track = NowPlaying(title: "Coucher de soleil", artist: "Spotify Perso", imageURL: nil,
                                isPlaying: playing, progressMs: 83_000, durationMs: 214_000,
                                shuffle: true, repeatMode: 1, liked: true, at: Date())
-        let art = AsciiArt.demoCover().map { AsciiArt.grid(from: $0, cols: cols, rows: rows, message: track.title) }
+        let cover = AsciiArt.demoCover()
+        let image = Look.current.style == .vinyle ? cover.flatMap { AsciiArt.vinyl(label: $0) } : cover
+        var art = image.map { AsciiArt.grid(from: $0, cols: cols, rows: rows, message: Look.current.style == .vinyle ? "" : track.title) }
+        if let cover { art?.hues = AsciiArt.palette(AsciiArt.pixels(of: cover, width: 48, height: 48, aspect: 1)) }
         return TileEntry(kind: .playing, track: track, art: art)
     }
 
@@ -65,7 +68,7 @@ enum TileLoader {
             }
             var art: AsciiGrid?
             if let url = track.imageURL {
-                art = await ArtCache.grid(for: url, cols: cols, rows: rows, message: track.title)
+                art = await ArtCache.grid(for: url, cols: cols, rows: rows, message: track.title, variant: Look.current.style.rawValue)
             }
             return TileEntry(kind: .playing, track: track, art: art ?? vinylArt(cols: cols, rows: rows))
         } catch SpotifyError.notConnected {

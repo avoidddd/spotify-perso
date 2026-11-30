@@ -95,6 +95,13 @@ enum AsciiArt {
         let options = [kCGImageSourceCreateThumbnailFromImageAlways: true,
                        kCGImageSourceThumbnailMaxPixelSize: 320] as CFDictionary
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else { return nil }
+        if variant == "vinyle", let disc = vinyl(label: image) {
+            // style vinyle : la pochette devient l'étiquette ; les couleurs (palette) restent celles de la pochette
+            // sans les lettres du titre : à cette taille elles cacheraient la forme du disque
+            var out = grid(from: disc, cols: cols, rows: rows)
+            out.hues = palette(pixels(of: image, width: 48, height: 48, aspect: 1))
+            return out
+        }
         return grid(from: image, cols: cols, rows: rows, message: message)
     }
 
@@ -175,6 +182,31 @@ enum AsciiArt {
             ctx.restoreGState()
             disc(ctx, m, m * 0.34, 0xff3b2f)
             disc(ctx, m, m * 0.2, 0xff8a6a)
+            disc(ctx, m, m * 0.05, 0x000000)
+        }
+    }
+
+    /// Vinyle avec la pochette en étiquette ronde (vinylImage(size, label) dans ascii.js). Sillons plus clairs :
+    /// en ASCII le contraste est calé sur le plus clair de l'image, des sillons sombres seraient invisibles.
+    static func vinyl(label: CGImage, size: Int = 240) -> CGImage? {
+        drawing(size: size) { ctx, s in
+            let m = s / 2
+            ctx.setFillColor(rgb(0x000000))
+            ctx.fill(CGRect(x: 0, y: 0, width: s, height: s))
+            var r = m * 0.96, k = 0
+            while r > m * 0.36 {
+                disc(ctx, m, r, k % 2 == 0 ? 0x5b6170 : 0x7d8496)
+                r -= s / 90
+                k += 1
+            }
+            let lr = m * 0.4, side = Double(min(label.width, label.height))
+            let square = label.cropping(to: CGRect(x: (Double(label.width) - side) / 2, y: (Double(label.height) - side) / 2,
+                                                   width: side, height: side)) ?? label
+            ctx.saveGState()
+            ctx.addEllipse(in: CGRect(x: m - lr, y: m - lr, width: 2 * lr, height: 2 * lr))
+            ctx.clip()
+            ctx.draw(square, in: CGRect(x: m - lr, y: m - lr, width: 2 * lr, height: 2 * lr))
+            ctx.restoreGState()
             disc(ctx, m, m * 0.05, 0x000000)
         }
     }

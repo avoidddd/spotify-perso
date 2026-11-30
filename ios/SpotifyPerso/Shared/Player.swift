@@ -19,7 +19,7 @@ enum Player {
         // pochette du titre suivant préparée d'avance : rien à télécharger au moment de ►►
         if let next = snapshot.upNext, let url = next.imageURL {
             for (cols, rows) in TileLoader.artSizes {
-                _ = await ArtCache.grid(for: url, cols: cols, rows: rows, message: next.title)
+                _ = await ArtCache.grid(for: url, cols: cols, rows: rows, message: next.title, variant: Look.current.style.rawValue)
             }
         }
         // ► n'a pas pu relancer Spotify : on continue de proposer « ► SPOTIFY » tant que rien ne joue
@@ -159,13 +159,16 @@ enum Player {
 
 /// Pochettes déjà converties en ASCII, gardées dans l'App Group : même image = ni téléchargement ni conversion.
 enum ArtCache {
+    /// À augmenter quand le dessin ASCII change : les anciennes pochettes en cache sont alors ignorées
+    static let version = 2
+
     private static var folder: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Config.appGroup)?
             .appendingPathComponent("Library/Caches/art", isDirectory: true)
     }
 
     static func grid(for url: URL, cols: Int, rows: Int, message: String, variant: String = "") async -> AsciiGrid? {
-        let key = SHA256.hash(data: Data("\(url)|\(cols)x\(rows)|\(message)|\(variant)".utf8))
+        let key = SHA256.hash(data: Data("v\(version)|\(url)|\(cols)x\(rows)|\(message)|\(variant)".utf8))
             .map { String(format: "%02x", $0) }.joined()
         let file = folder?.appendingPathComponent(key + ".json")
         if let file, let data = try? Data(contentsOf: file), let grid = try? JSONDecoder().decode(AsciiGrid.self, from: data) {

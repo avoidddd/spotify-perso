@@ -44,10 +44,11 @@ struct AsciiArtView: View {
     }
 
     private static func line(_ cells: ArraySlice<AsciiCell>) -> AttributedString {
+        let look = Look.current
         var out = AttributedString()
         for cell in cells {
             var piece = AttributedString(cell.char)
-            piece.foregroundColor = Color(red: Double(cell.r) / 255, green: Double(cell.g) / 255, blue: Double(cell.b) / 255)
+            piece.foregroundColor = look.tint(cell.r, cell.g, cell.b)
             out += piece
         }
         return out

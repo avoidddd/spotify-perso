@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var cover: TileEntry?
     @State private var controls: TileEntry?
     @State private var library: LibraryEntry?
+    @State private var look = Look.current
     @State private var status = ""
     @State private var busy = false
 
@@ -103,6 +104,7 @@ struct ContentView: View {
             Text("Aperçu du widget").font(.headline)
             tile(small, .systemSmall, width: 170)
             tile(medium, .systemMedium, width: 364)
+            appearance
             Text("Tuiles CarPlay").font(.headline)
             LazyVGrid(columns: [GridItem(.fixed(170)), GridItem(.fixed(170))], alignment: .leading, spacing: 12) {
                 frame { cover.map { CoverTileView(entry: $0) } }
@@ -134,10 +136,40 @@ struct ContentView: View {
         }
     }
 
+    /// Style, ambiance et thème de saison : appliqués à toutes les tuiles (comme sur le PC).
+    private var appearance: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Apparence").font(.headline)
+            Picker("Style", selection: $look.style) {
+                Text("pochette").tag(Look.Style.pochette)
+                Text("vinyle").tag(Look.Style.vinyle)
+            }
+            .pickerStyle(.segmented)
+            Picker("Ambiance", selection: $look.mood) {
+                ForEach(Look.Mood.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            HStack {
+                Text("Saison").font(.callout)
+                Spacer()
+                Picker("Saison", selection: $look.season) {
+                    Text("auto (\(Season.themes[Season.name(for: Date())]?.label ?? ""))").tag("auto")
+                    Text("aucune").tag("aucun")
+                    ForEach(Season.order, id: \.self) { Text(Season.themes[$0]?.label ?? $0).tag($0) }
+                }
+            }
+        }
+        .onChange(of: look) {
+            Look.current = look
+            Task { await refresh() }
+        }
+    }
+
     /// Cadre d'une petite tuile (taille réelle d'un widget)
     private func frame<V: View>(@ViewBuilder _ content: () -> V) -> some View {
         content()
             .padding(11)
+            .seasonBackdrop()
             .frame(width: 170, height: 170)
             .background(Color.black)
             .clipShape(.rect(cornerRadius: 22))
@@ -150,6 +182,7 @@ struct ContentView: View {
             if let entry {
                 TileView(entry: entry, family: family)
                     .padding(family == .systemMedium ? 14 : 11)
+                    .seasonBackdrop()
             } else {
                 ProgressView()
             }
