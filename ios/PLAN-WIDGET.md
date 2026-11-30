@@ -217,3 +217,26 @@ Tester sur le simulateur et dans CarPlay Simulator, avec des captures pour Théo
 À la fin : réinstaller sur l'iPhone, puis dire à Théo comment placer les tuiles dans CarPlay
 (Réglages → Général → CarPlay → la voiture → Widgets). Mettre le LISEZMOI à jour.
 Objectif : un appui s'affiche en **moins de 2 s**, mesuré avant et après.
+
+---
+
+## Bilan V2 + V3 (2026-11-30, mesuré sur l'iPhone 15 Pro Max, iOS 26.7.3, Wi-Fi)
+
+| | avant | après |
+|---|---|---|
+| Pause (appui → affichage) | 1,8–2,0 s | 1,2 s |
+| Suivant (appui → bon titre) | 1,8 s | 1,6–1,8 s |
+| Appels réseau attendus pour une pause | 3 + 600 ms d'attente | 1 |
+
+- Le reste (~1,2 s) est la part d'iOS : réveil de l'extension (~0,6 s) et dessin.
+- Piège trouvé : iOS dessine **toutes** les entrées d'une timeline avant d'afficher la première
+  (14 entrées = +1,4 s) : une seule entrée, ou 5 au plus pour les tuiles avec barre.
+- Écoute de 30 min : **pas** de rechargement à chaque titre (15 min sans rechargement) : iOS n'honore
+  pas `.after(fin du titre)`. Critère V2 non atteint avec un simple widget.
+- Étape 3 : test 1 OK (Live Activity acceptée avec le compte gratuit). Test 2 : l'appli reste bien
+  éveillée (localisation) et voit chaque titre en < 3 s, **mais iOS ignore `reloadAllTimelines()`
+  envoyé depuis l'arrière-plan sur un vrai iPhone** (le simulateur, lui, l'accepte). Seule la
+  Live Activity suit en direct. À décider avec Théo : garder le mode voiture pour la Live Activity,
+  ou l'abandonner (batterie).
+- CarPlay : chaque installation depuis Xcode coupe la session CarPlay Simulator (il faut recliquer).
+  Une pile CarPlay montre un widget à la fois et garde sa position ; « Rotation intelligente » la change.

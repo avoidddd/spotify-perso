@@ -120,23 +120,45 @@ BON A SAVOIR
 
 
 WIDGET IPHONE ET CARPLAY (appli ios/SpotifyPerso, a installer depuis le Mac)
-   Une tuile sur l'ecran d'accueil (et dans CarPlay) : pochette en ASCII, titre, artiste,
-   boutons lecture/pause et suivant. Le son sort toujours de l'appli Spotify.
+   Des tuiles au style du PC sur l'ecran d'accueil et dans CarPlay. Le son sort toujours
+   de l'appli Spotify.
+   - Lecteur (petit ou moyen) : pochette ASCII, titre, lecture/pause, suivant.
+   - Pochette : grande pochette ASCII, titre, // artiste.
+   - Commandes : barre ASCII, |<< > >>|, [alea] [boucle], coeur, [radio].
+   - Bibliotheque : titres likes, recemment ecoutes, playlists (4 par page, fleches).
+     Toucher une ligne la lance.
+   - Toucher la pochette ou le titre : rafraichit.
+   Installer :
    a. Sur le Mac : Xcode (App Store). Ouvre ios/SpotifyPerso/SpotifyPerso.xcodeproj.
-   b. Xcode -> Settings -> Accounts : ajoute ton identifiant Apple.
-   c. Clique le projet (en haut a gauche) -> chaque cible (SpotifyPerso, SpotifyPersoWidget)
-      -> Signing & Capabilities -> Team : choisis ton nom.
-   d. Branche l'iPhone (USB), choisis-le en haut d'Xcode, bouton Lecture (triangle).
-      Premiere fois sur l'iPhone : Reglages -> General -> VPN et gestion de l'appareil ->
-      ton identifiant -> Faire confiance. Et Reglages -> Confidentialite -> Mode developpeur.
-   e. Dans l'appli : colle ton Client ID, connecte-toi (une seule fois).
-   f. Ajoute le widget : appui long sur l'ecran d'accueil -> Modifier -> Ajouter un widget.
-      CarPlay : Reglages -> General -> CarPlay -> ta voiture -> Widgets.
-   COMPTE APPLE GRATUIT : l'appli s'arrete au bout de 7 jours. Il suffit de rebrancher
-   l'iPhone et de refaire d. (rien a reconfigurer, la connexion Spotify est gardee).
-   Le widget se met a jour quand iOS le decide (pas du temps reel), sauf juste apres
-   un appui sur ses boutons.
+   b. Xcode -> Settings -> Accounts : ajoute ton identifiant Apple (deja fait).
+   c. Branche l'iPhone (USB), choisis-le en haut d'Xcode, bouton Lecture (triangle).
+      Premiere fois : Reglages -> General -> VPN et gestion de l'appareil -> Faire confiance,
+      et Reglages -> Confidentialite et securite -> Mode developpeur.
+   d. Dans l'appli : colle ton Client ID, connecte-toi (une seule fois). Si un bandeau
+      "Se reconnecter" apparait (nouvelles fonctions), touche-le une fois.
+   COMPTE APPLE GRATUIT : l'appli s'arrete au bout de 7 jours. Rebranche l'iPhone et
+   refais c. (rien a reconfigurer, la connexion Spotify est gardee).
+
+   Placer les tuiles dans CarPlay : Reglages -> General -> CarPlay -> ta voiture -> Widgets.
+   Retire les widgets inutiles (bouton rouge, puis Corbeille), "Ajouter un widget" ->
+   cherche "Spotify Perso" -> fais defiler (Lecteur, Pochette, Commandes, Bibliotheque)
+   -> "Ajouter le widget". Une pile montre un widget a la fois : dans la voiture, fais
+   defiler la pile. Coupe "Rotation intelligente" pour que CarPlay ne change pas tout seul.
+
+   Apparence (dans l'appli) : style pochette ou vinyle, ambiance (pochette, chill, focus,
+   nuit) et theme de saison (auto selon la date). Comme sur le PC.
+
    Bouton > : en pause, l'appli Spotify de l'iPhone se coupe au bout de ~5 secondes.
-   Le > ouvre alors Spotify et relance la musique tout seul (2-3 secondes).
-   CarPlay : le widget apparait sur la page de gauche (pile de widgets ; le mettre en
-   haut de la pile dans Reglages -> General -> CarPlay -> ta voiture -> Widgets).
+   Si le widget ne peut pas la relancer, il affiche "> SPOTIFY" : le toucher ouvre
+   Spotify et relance la musique tout seul.
+
+   MISES A JOUR : iOS decide quand il redessine un widget. Apres un appui sur un bouton,
+   c'est immediat (~1,2 a 1,7 s). Sinon iOS espace beaucoup les mises a jour (mesure :
+   15 min sans mise a jour pendant une ecoute). Toucher la pochette force la mise a jour.
+
+   MODE VOITURE (experimental, bouton dans l'appli) : garde l'appli eveillee pendant le
+   trajet grace a la localisation (pastille bleue, plus de batterie ; la position n'est
+   ni gardee ni envoyee). Une "activite en direct" au style ASCII suit chaque titre sur
+   l'ecran verrouille et dans CarPlay. Mesure sur l'iPhone : iOS refuse quand meme de
+   redessiner les WIDGETS depuis l'arriere-plan ; seule l'activite en direct suit.
+   S'arrete tout seul quand CarPlay se deconnecte ou apres 10 min sans musique.
