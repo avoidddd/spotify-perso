@@ -21,9 +21,9 @@ enum TileLoader {
     }
 
     /// Toutes les tailles de pochette ASCII utilisées par les tuiles (pour les préparer d'avance).
-    static let artSizes = [(26, 9), (22, 11), (24, 8), (6, 3)]
+    static let artSizes = [(26, 9), (22, 11), (18, 7), (6, 3)]
     /// Tuile « Pochette » : grande pochette ; tuile « Commandes » : mini-grille, juste pour la couleur d'accent
-    static let coverSize = (cols: 24, rows: 8), controlsSize = (cols: 6, rows: 3)
+    static let coverSize = (cols: 18, rows: 7), controlsSize = (cols: 6, rows: 3)
 
     static func vinylArt(_ family: WidgetFamily) -> AsciiGrid? {
         let (cols, rows) = gridSize(for: family)

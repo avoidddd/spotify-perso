@@ -6,28 +6,61 @@ private func mono(_ size: Double, _ weight: Font.Weight = .regular) -> Font {
     .system(size: size, weight: weight, design: .monospaced)
 }
 
-/// Tuile « Pochette » : grande pochette ASCII, titre en gros, // artiste.
+/// Tuile « Pochette » : l'écran du PC en petit. Pochette ASCII au milieu, titre et // artiste,
+/// barre de progression, puis ♥ |◄◄ ▌▌ ►►| et aléa.
 struct CoverTileView: View {
     let entry: TileEntry
+
+    private var accent: Color { Tone.accent(entry) }
+    private var playing: Bool { entry.kind == .playing && !entry.needsApp }
 
     private var title: String {
         entry.kind == .playing ? entry.track?.title ?? "" : (entry.kind == .nothing ? "EN PAUSE" : "SPOTIFY PERSO")
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(spacing: 3) {
             RefreshArea(active: entry.kind == .playing) { AsciiArtView(grid: entry.art) }
-            Text(title)
-                .font(mono(14, .heavy))
-                .foregroundStyle(Tone.accent(entry))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .frame(maxHeight: .infinity)
+            VStack(spacing: 0) {
+                Text(title)
+                    .font(mono(12, .heavy))
+                    .foregroundStyle(accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Text("// " + (entry.track?.artist ?? (entry.needsApp ? "touche pour relancer" : "rien en cours")))
+                    .font(mono(9))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+            }
+            .invalidatableContent()
+            if playing, let track = entry.track {
+                if track.durationMs > 0 {
+                    AsciiProgress(track: track, at: entry.date, width: 10, accent: accent, size: 9)
+                }
+                HStack(spacing: 0) {
+                    Button(intent: LikeIntent()) {
+                        Text(track.liked == true ? "♥" : "♡").foregroundStyle(track.liked == true ? accent : .white.opacity(0.6))
+                    }
+                    Spacer(minLength: 2)
+                    Button(intent: PreviousTrackIntent()) { Text("|◄◄") }
+                    Spacer(minLength: 2)
+                    Button(intent: PlayPauseIntent(playing: track.isPlaying)) { Text(track.isPlaying ? "▌▌" : "►") }
+                        .font(mono(17, .heavy))
+                    Spacer(minLength: 2)
+                    Button(intent: NextTrackIntent()) { Text("►►|") }
+                    Spacer(minLength: 2)
+                    Button(intent: ShuffleIntent()) {
+                        Text("⤨").foregroundStyle(track.shuffle == true ? accent : .white.opacity(0.45))
+                    }
+                }
+                .font(mono(13, .bold))
+                .foregroundStyle(accent)
+                .buttonStyle(.plain)
                 .invalidatableContent()
-            Text("// " + (entry.track?.artist ?? (entry.needsApp ? "touche pour relancer" : "rien en cours")))
-                .font(mono(10))
-                .foregroundStyle(.white.opacity(0.6))
-                .lineLimit(1)
-                .invalidatableContent()
+            } else {
+                Controls(entry: entry, size: 15, next: false)
+            }
         }
         .foregroundStyle(.white)
         .widgetURL(entry.needsApp ? Config.resumeURL : nil)

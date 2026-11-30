@@ -82,11 +82,12 @@ struct SmallTileProvider: TimelineProvider {
 struct CoverWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SPPochette",
-                            provider: SmallTileProvider(cols: TileLoader.coverSize.cols, rows: TileLoader.coverSize.rows, label: "pochette")) { entry in
+                            provider: SmallTileProvider(cols: TileLoader.coverSize.cols, rows: TileLoader.coverSize.rows,
+                                                        barSteps: 4, label: "pochette")) { entry in
             CoverTileView(entry: entry).padding(11).seasonBackdrop().containerBackground(.black, for: .widget)
         }
         .configurationDisplayName("Pochette")
-        .description("Grande pochette ASCII, titre et artiste.")
+        .description("Comme l'écran du PC : pochette, barre de progression, ♥ |◄◄ ▌▌ ►►| et aléa.")
         .supportedFamilies([.systemSmall])
         .contentMarginsDisabled()
     }

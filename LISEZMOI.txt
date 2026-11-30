@@ -123,7 +123,8 @@ WIDGET IPHONE ET CARPLAY (appli ios/SpotifyPerso, a installer depuis le Mac)
    Des tuiles au style du PC sur l'ecran d'accueil et dans CarPlay. Le son sort toujours
    de l'appli Spotify.
    - Lecteur (petit ou moyen) : pochette ASCII, titre, lecture/pause, suivant.
-   - Pochette : grande pochette ASCII, titre, // artiste.
+   - Pochette : comme l ecran du PC en petit : pochette ASCII au milieu, titre,
+     // artiste, barre de progression, coeur |<< > >>| et alea.
    - Commandes : barre ASCII, |<< > >>|, [alea] [boucle], coeur, [radio].
    - Bibliotheque : titres likes, recemment ecoutes, playlists (4 par page, fleches).
      Toucher une ligne la lance.
