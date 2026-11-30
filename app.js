@@ -721,7 +721,10 @@ asciiTitle($('banner'), ['SPOTIFY', 'PERSO']);
 
 // ---------- Démarrage : retour de la page de connexion Spotify ? ----------
 const params = new URLSearchParams(location.search);
-if (params.has('code') || params.has('error')) {
+if (params.get('state')?.startsWith('ios.')) {
+  // Connexion lancée par l'appli iPhone « Spotify Perso » (widget) : on lui renvoie la réponse
+  location.replace('spotifyperso://callback' + location.search);
+} else if (params.has('code') || params.has('error')) {
   history.replaceState(null, '', location.pathname);
   if (params.get('error')) {
     showSetup();

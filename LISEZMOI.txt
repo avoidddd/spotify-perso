@@ -56,8 +56,8 @@ SUR IPHONE (mode telecommande)
    c. Ouvre l'icone vinyle, colle ton Client ID, connecte-toi.
    d. Ouvre l'appli Spotify une fois (pour qu'elle soit "active"), puis pilote tout
       depuis Spotify Perso. Le volume se regle avec les boutons du telephone.
-   CarPlay : pas possible pour un design perso (Apple impose ses ecrans). L'appli
-   Spotify officielle marche dans CarPlay avec le meme compte.
+   CarPlay : voir plus bas "WIDGET IPHONE ET CARPLAY" (une tuile perso dans CarPlay).
+   L'appli Spotify officielle marche aussi dans CarPlay avec le meme compte.
    Mettre a jour le site en ligne apres une modif : git push (dans ce dossier).
 
 
@@ -117,3 +117,21 @@ BON A SAVOIR
    - Regles Spotify 2026 : 5 comptes max sur ton appli, pas de paroles ni d'analyse
      audio via l'API. Spotify change souvent ces regles.
    - Tester le code : node lib.test.js
+
+
+WIDGET IPHONE ET CARPLAY (appli ios/SpotifyPerso, a installer depuis le Mac)
+   Une tuile sur l'ecran d'accueil (et dans CarPlay) : pochette en ASCII, titre, artiste,
+   boutons lecture/pause et suivant. Le son sort toujours de l'appli Spotify.
+   a. Sur le Mac : Xcode (App Store). Ouvre ios/SpotifyPerso/SpotifyPerso.xcodeproj.
+   b. Xcode -> Settings -> Accounts : ajoute ton identifiant Apple.
+   c. Clique le projet (en haut a gauche) -> chaque cible (SpotifyPerso, SpotifyPersoWidget)
+      -> Signing & Capabilities -> Team : choisis ton nom.
+   d. Branche l'iPhone (USB), choisis-le en haut d'Xcode, bouton Lecture (triangle).
+      Premiere fois sur l'iPhone : Reglages -> General -> VPN et gestion de l'appareil ->
+      ton identifiant -> Faire confiance. Et Reglages -> Confidentialite -> Mode developpeur.
+   e. Dans l'appli : colle ton Client ID, connecte-toi (une seule fois).
+   f. Ajoute le widget : appui long sur l'ecran d'accueil -> Modifier -> Ajouter un widget.
+      CarPlay : Reglages -> General -> CarPlay -> ta voiture -> Widgets.
+   COMPTE APPLE GRATUIT : l'appli s'arrete au bout de 7 jours. Il suffit de rebrancher
+   l'iPhone et de refaire d. (rien a reconfigurer, la connexion Spotify est gardee).
+   Le widget se met a jour environ chaque minute : c'est iOS qui decide, pas du temps reel.

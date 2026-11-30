@@ -1,3 +1,6 @@
 __pycache__/
 _*.html
 _mock.js
+xcuserdata/
+DerivedData/
+*.xcuserstate
