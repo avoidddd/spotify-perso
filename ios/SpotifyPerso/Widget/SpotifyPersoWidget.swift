@@ -149,5 +149,6 @@ struct SpotifyPersoWidgetBundle: WidgetBundle {
         CoverWidget()
         ControlsWidget()
         LibraryWidget()
+        CarActivityWidget()
     }
 }

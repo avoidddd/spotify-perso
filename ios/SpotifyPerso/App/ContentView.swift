@@ -105,6 +105,7 @@ struct ContentView: View {
             tile(small, .systemSmall, width: 170)
             tile(medium, .systemMedium, width: 364)
             appearance
+            carMode
             Text("Tuiles CarPlay").font(.headline)
             LazyVGrid(columns: [GridItem(.fixed(170)), GridItem(.fixed(170))], alignment: .leading, spacing: 12) {
                 frame { cover.map { CoverTileView(entry: $0) } }
@@ -133,6 +134,25 @@ struct ContentView: View {
                 WidgetCenter.shared.reloadAllTimelines()
             }
             .font(.footnote)
+        }
+    }
+
+    /// Mode voiture (expérimental) : garde l'appli éveillée pour que CarPlay reste à jour.
+    private var carMode: some View {
+        let car = CarMode.shared
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Mode voiture (expérimental)").font(.headline)
+            Text("Garde l'appli éveillée pendant le trajet : le widget et CarPlay suivent chaque titre, et une Live Activity s'affiche. Utilise la localisation (pastille bleue, plus de batterie). S'arrête tout seul quand CarPlay se déconnecte ou après 10 min sans musique.")
+                .font(.footnote).foregroundStyle(.white.opacity(0.7))
+            Button {
+                if car.running { car.stop("arrêté à la main") } else { car.start() }
+            } label: {
+                Text(car.running ? "Arrêter le mode voiture" : "Démarrer le mode voiture").bold()
+                    .frame(maxWidth: .infinity).padding(12)
+                    .background(car.running ? Color.white.opacity(0.12) : Color(red: 0.12, green: 0.84, blue: 0.38), in: .capsule)
+                    .foregroundStyle(car.running ? .white : .black)
+            }
+            if !car.status.isEmpty { Text(car.status).font(.footnote).foregroundStyle(.orange) }
         }
     }
 

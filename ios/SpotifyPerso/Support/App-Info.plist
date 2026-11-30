@@ -13,6 +13,16 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Le mode voiture utilise la localisation uniquement pour que l'appli reste éveillée pendant le trajet et garde le widget et CarPlay à jour. Ta position n'est ni enregistrée ni envoyée.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Le mode voiture utilise la localisation uniquement pour que l'appli reste éveillée pendant le trajet et garde le widget et CarPlay à jour. Ta position n'est ni enregistrée ni envoyée.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>spotify</string>
