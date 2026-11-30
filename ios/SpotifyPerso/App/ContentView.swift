@@ -10,6 +10,9 @@ struct ContentView: View {
     @State private var connected = Store.tokens != nil || Store.demo
     @State private var small: TileEntry?
     @State private var medium: TileEntry?
+    @State private var cover: TileEntry?
+    @State private var controls: TileEntry?
+    @State private var library: LibraryEntry?
     @State private var status = ""
     @State private var busy = false
 
@@ -82,9 +85,30 @@ struct ContentView: View {
 
     private var preview: some View {
         VStack(alignment: .leading, spacing: 16) {
+            if let tokens = Store.tokens, !tokens.hasAllScopes {
+                // Connexion faite avant le ♥ et la bibliothèque : il manque des autorisations
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("✨ Nouvelles fonctions (♥, bibliothèque, radio) : reconnecte-toi une fois.")
+                    Button {
+                        Task { await login() }
+                    } label: {
+                        Text(busy ? "Connexion…" : "Se reconnecter").bold().frame(maxWidth: .infinity).padding(12)
+                            .background(Color(red: 0.12, green: 0.84, blue: 0.38), in: .capsule)
+                            .foregroundStyle(.black)
+                    }
+                    .disabled(busy)
+                }
+                .font(.callout)
+            }
             Text("Aperçu du widget").font(.headline)
             tile(small, .systemSmall, width: 170)
             tile(medium, .systemMedium, width: 364)
+            Text("Tuiles CarPlay").font(.headline)
+            LazyVGrid(columns: [GridItem(.fixed(170)), GridItem(.fixed(170))], alignment: .leading, spacing: 12) {
+                frame { cover.map { CoverTileView(entry: $0) } }
+                frame { controls.map { ControlsTileView(entry: $0) } }
+                frame { library.map { LibraryTileView(entry: $0) } }
+            }
             Button {
                 Task { await refresh() }
             } label: {
@@ -110,6 +134,16 @@ struct ContentView: View {
         }
     }
 
+    /// Cadre d'une petite tuile (taille réelle d'un widget)
+    private func frame<V: View>(@ViewBuilder _ content: () -> V) -> some View {
+        content()
+            .padding(11)
+            .frame(width: 170, height: 170)
+            .background(Color.black)
+            .clipShape(.rect(cornerRadius: 22))
+            .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.15)))
+    }
+
     private func tile(_ entry: TileEntry?, _ family: WidgetFamily, width: Double) -> some View {
         ZStack {
             Color.black
@@ -131,7 +165,11 @@ struct ContentView: View {
         defer { busy = false }
         async let s = TileLoader.load(.systemSmall)
         async let m = TileLoader.load(.systemMedium)
+        async let c = TileLoader.load(cols: TileLoader.coverSize.cols, rows: TileLoader.coverSize.rows)
+        async let k = TileLoader.load(cols: TileLoader.controlsSize.cols, rows: TileLoader.controlsSize.rows)
+        async let l = LibraryEntry.load()
         let (newSmall, newMedium) = await (s, m)
+        (cover, controls, library) = await (c, k, l)
         small = newSmall
         medium = newMedium
         if newSmall.kind == .disconnected && !Store.demo {

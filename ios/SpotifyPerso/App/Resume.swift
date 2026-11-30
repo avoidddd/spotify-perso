@@ -1,24 +1,18 @@
 import UIKit
 import WidgetKit
 
-/// ► du widget (Spotify en pause ou en veille). Si Spotify est encore éveillé, on relance directement.
-/// Sinon on ouvre l'appli Spotify puis, pendant les quelques secondes où iOS nous laisse tourner en
-/// arrière-plan, on attend qu'elle se réveille et on relance la musique dessus.
+/// « ► SPOTIFY » du widget : Spotify s'est endormi sur l'iPhone et seul un passage par l'appli peut le
+/// rouvrir. On essaie d'abord de relancer directement ; sinon on ouvre l'appli Spotify puis, pendant les
+/// quelques secondes où iOS nous laisse tourner en arrière-plan, on attend qu'elle se réveille et on relance.
 @MainActor
 enum Resume {
     private static var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     static func openSpotifyAndPlay() {
-        // On est encore au premier plan : iOS accepte de mettre le widget à jour maintenant
-        Store.resumeRequested = Date()
-        WidgetCenter.shared.reloadAllTimelines()
+        Journal.note("► SPOTIFY : ouverture de l'appli")
         Task {
-            if (try? await Spotify.setPlaying(true)) != nil {
-                try? await Task.sleep(for: .milliseconds(800))
-                WidgetCenter.shared.reloadAllTimelines()
-            } else {
-                openSpotify()
-            }
+            await Player.setPlaying(true)
+            if Store.player?.needsApp == true { openSpotify() } else { Player.reloadWidgets() }
         }
     }
 
@@ -32,10 +26,12 @@ enum Resume {
         Task {
             for _ in 0..<15 {
                 try? await Task.sleep(for: .seconds(1))
-                if (try? await Spotify.playOnPhone()) == true { break }
+                if (try? await Spotify.playOnPhone()) == true {
+                    await Player.waitForTrack(after: nil) { _ in true }
+                    break
+                }
             }
-            try? await Task.sleep(for: .seconds(1))
-            WidgetCenter.shared.reloadAllTimelines()
+            Player.reloadWidgets()
             finish()
         }
     }

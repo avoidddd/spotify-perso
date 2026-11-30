@@ -90,7 +90,7 @@ enum AsciiArt {
         return AsciiGrid(cols: cols, rows: rows, cells: cells, hues: palette(pixels(of: image, width: 48, height: 48, aspect: 1)))
     }
 
-    static func grid(from data: Data, cols: Int, rows: Int, message: String = "") -> AsciiGrid? {
+    static func grid(from data: Data, cols: Int, rows: Int, message: String = "", variant: String = "") -> AsciiGrid? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options = [kCGImageSourceCreateThumbnailFromImageAlways: true,
                        kCGImageSourceThumbnailMaxPixelSize: 320] as CFDictionary

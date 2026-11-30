@@ -54,129 +54,50 @@ struct AsciiArtView: View {
     }
 }
 
-/// La tuile Spotify Perso (utilisée par le widget et par l'aperçu dans l'appli).
+/// La tuile « Lecteur » (widget d'origine ; aussi l'aperçu dans l'appli).
 struct TileView: View {
     let entry: TileEntry
     let family: WidgetFamily
 
-    private var accent: Color {
-        guard let hue = entry.art?.hues?.first, entry.kind == .playing else { return Color(red: 1, green: 0.23, blue: 0.18) }
-        return Color(hue: hue / 360, saturation: 0.7, brightness: 1)
-    }
-
-    private var title: String {
-        switch entry.kind {
-        case .playing: entry.track?.title ?? ""
-        case .nothing: "EN PAUSE"
-        case .disconnected: "NON CONNECTÉ"
-        case .offline: "HORS LIGNE"
-        }
-    }
-
-    private var subtitle: String {
-        switch entry.kind {
-        case .playing: entry.track?.artist ?? ""
-        case .nothing: "Spotify en veille"
-        case .disconnected: "Ouvre l'appli Spotify Perso"
-        case .offline: "Nouvel essai dans 1 min"
-        }
-    }
-
-    private var playing: Bool { entry.track?.isPlaying ?? false }
+    private var accent: Color { Tone.accent(entry) }
 
     var body: some View {
         Group {
             if family == .systemMedium { medium } else { small }
         }
         .foregroundStyle(.white)
-        .widgetURL(entry.kind == .nothing || (entry.kind == .playing && !playing) ? Config.resumeURL : nil)
+        .widgetURL(entry.needsApp ? Config.resumeURL : nil)
     }
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 4) {
-            AsciiArtView(grid: entry.art)
+            RefreshArea(active: entry.kind == .playing) { AsciiArtView(grid: entry.art) }
             HStack(alignment: .bottom, spacing: 6) {
-                info(titleSize: 11)
+                TrackInfo(entry: entry, titleSize: 11)
                 Spacer(minLength: 0)
-                if entry.kind == .playing { controls(size: 13) }
-                if entry.kind == .nothing { openSpotify(size: 11) }
+                Controls(entry: entry, size: 13, next: entry.kind == .playing)
             }
         }
     }
 
     private var medium: some View {
         HStack(spacing: 12) {
-            AsciiArtView(grid: entry.art)
-                .aspectRatio(1, contentMode: .fit)
+            RefreshArea(active: entry.kind == .playing) {
+                AsciiArtView(grid: entry.art).aspectRatio(1, contentMode: .fit)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 Text("SPOTIFY PERSO")
                     .font(.system(size: 9, weight: .heavy, design: .monospaced))
                     .foregroundStyle(accent.opacity(0.8))
                 Spacer(minLength: 0)
-                info(titleSize: 14, lines: 2)
-                if let t = entry.track, entry.kind == .playing, t.durationMs > 0 {
-                    progress(t)
+                TrackInfo(entry: entry, titleSize: 14, lines: 2)
+                if let track = entry.track, entry.kind == .playing, track.durationMs > 0 {
+                    AsciiProgress(track: track, at: entry.date, width: 14, accent: accent, size: 9)
                 }
-                if entry.kind == .playing { controls(size: 16) }
-                if entry.kind == .nothing { openSpotify(size: 14) }
+                Controls(entry: entry, size: 16, next: entry.kind == .playing)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-    }
-
-    private func info(titleSize: Double, lines: Int = 1) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(title)
-                .font(.system(size: titleSize, weight: .bold, design: .monospaced))
-                .foregroundStyle(accent)
-                .lineLimit(lines)
-            Text(subtitle)
-                .font(.system(size: titleSize - 2, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.6))
-                .lineLimit(1)
-        }
-    }
-
-    /// Barre ASCII [=====>-----] et temps (au moment du dernier rafraîchissement).
-    private func progress(_ t: NowPlaying) -> some View {
-        let inner = 14, frac = min(1, max(0, Double(t.progressMs) / Double(t.durationMs)))
-        let filled = Int((frac * Double(inner)).rounded())
-        let head = filled < inner ? ">" : ""
-        let rest = String(repeating: "-", count: inner - filled - head.count)
-        let done = Text(String(repeating: "=", count: filled) + head).foregroundStyle(accent)
-        return Text("[\(done)\(rest)] \(Self.time(t.progressMs))/\(Self.time(t.durationMs))")
-            .font(.system(size: 9, design: .monospaced))
-            .foregroundStyle(.white.opacity(0.6))
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-    }
-
-    private func controls(size: Double) -> some View {
-        HStack(spacing: size * 0.8) {
-            if playing {
-                Button(intent: PlayPauseIntent(playing: true)) {
-                    Text("▌▌").frame(minWidth: size * 1.4)
-                }
-            } else {
-                // En pause, Spotify se coupe vite sur l'iPhone : ► passe par l'appli (voir Resume),
-                // qui relance la musique, quitte à rouvrir Spotify. Le toucher = toucher la tuile.
-                Text("►").frame(minWidth: size * 1.4)
-            }
-            Button(intent: NextTrackIntent()) {
-                Text("►►")
-            }
-        }
-        .buttonStyle(.plain)
-        .font(.system(size: size, weight: .bold, design: .monospaced))
-        .foregroundStyle(accent)
-    }
-
-    /// Spotify en veille : personne ne peut le relancer à distance, alors on ouvre l'appli Spotify.
-    /// (Un widget ne peut pas ouvrir une autre appli : toucher la tuile ouvre Spotify Perso, qui ouvre Spotify.)
-    private func openSpotify(size: Double) -> some View {
-        Text("► SPOTIFY")
-        .font(.system(size: size, weight: .bold, design: .monospaced))
-        .foregroundStyle(accent)
     }
 
     static func time(_ ms: Int) -> String {
