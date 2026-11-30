@@ -46,6 +46,21 @@ SUR MAC
    Le mode Musique ne marche que sur Windows (sur Mac, le fond reste calme).
 
 
+SUR IPHONE (mode telecommande)
+   Spotify bloque son lecteur web sur les telephones : le SON sort de l'appli Spotify
+   officielle, et Spotify Perso l'affiche et la pilote (playlists, recherche, radio,
+   vinyle, themes...). Le site est en ligne sur GitHub Pages (adresse dans Obsidian).
+   a. Une seule fois, dans developer.spotify.com/dashboard -> ton appli -> Settings ->
+      Redirect URIs : ajoute l'adresse du site en ligne (avec le / a la fin), puis Save.
+   b. Sur l'iPhone, ouvre l'adresse dans Safari -> bouton Partager -> "Sur l'ecran d'accueil".
+   c. Ouvre l'icone vinyle, colle ton Client ID, connecte-toi.
+   d. Ouvre l'appli Spotify une fois (pour qu'elle soit "active"), puis pilote tout
+      depuis Spotify Perso. Le volume se regle avec les boutons du telephone.
+   CarPlay : pas possible pour un design perso (Apple impose ses ecrans). L'appli
+   Spotify officielle marche dans CarPlay avec le meme compte.
+   Mettre a jour le site en ligne apres une modif : git push (dans ce dossier).
+
+
 SI RIEN NE JOUE DANS BRAVE
    Brave bloque la protection des musiques (Widevine) par defaut.
    Va dans brave://settings/extensions , active "Widevine", puis relance Brave.
