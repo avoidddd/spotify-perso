@@ -29,7 +29,24 @@ struct ContentView: View {
         }
         .fontDesign(.monospaced)
         .background(Color.black.ignoresSafeArea())
-        .task { if connected { await refresh() } }
+        .task {
+            #if DEBUG
+            // Test du relais du site (développement seulement) : -relaytest <adresse>
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-relaytest"), i + 1 < args.count, let url = URL(string: args[i + 1]) {
+                try? await Task.sleep(for: .seconds(1)) // la fenêtre doit être affichée
+                do {
+                    let back = try await webAuth.authenticate(using: url, callback: .customScheme(Config.callbackScheme),
+                                                              preferredBrowserSession: .ephemeral, additionalHeaderFields: [:])
+                    status = "RELAIS OK : \(back.absoluteString)"
+                } catch {
+                    status = "RELAIS ÉCHEC : \(error.localizedDescription)"
+                }
+                return
+            }
+            #endif
+            if connected { await refresh() }
+        }
         .onChange(of: phase) {
             if phase == .active && connected { Task { await refresh() } }
         }
